@@ -6,6 +6,7 @@ import {
   Briefcase,
   Code2,
   Copy,
+  Layers,
   Mail,
   Palette,
   Search,
@@ -18,6 +19,8 @@ import {
   CHAPTERS,
   PROFILE,
   PROJECTS,
+  SCENE_MODES,
+  SceneMode,
   THEMES,
   ThemeId,
 } from '../data/portfolio';
@@ -27,6 +30,7 @@ interface CommandTerminalProps {
   onClose: () => void;
   onNavigate: (sectionId: string) => void;
   onThemeChange: (id: ThemeId) => void;
+  onSceneModeChange: (mode: SceneMode) => void;
   onSelectProject: (projectId: string) => void;
   onCopyEmail: () => void;
 }
@@ -43,6 +47,7 @@ export default function CommandTerminal({
   onClose,
   onNavigate,
   onThemeChange,
+  onSceneModeChange,
   onSelectProject,
   onCopyEmail,
 }: CommandTerminalProps) {
@@ -79,6 +84,17 @@ export default function CommandTerminal({
         icon: Code2,
         run: () => {
           onSelectProject(p.id);
+          onClose();
+        },
+      })),
+      ...SCENE_MODES.map((m) => ({
+        id: `scene-${m.id}`,
+        group: '3D Background',
+        label: `3D Scene: ${m.label}`,
+        sub: m.id === 'city' ? 'Futuristic moving colorful neon city' : m.id === 'auto' ? 'Original scroll-morphing 3D neural core' : `Lock 3D formation to ${m.label}`,
+        icon: Layers,
+        run: () => {
+          onSceneModeChange(m.id);
           onClose();
         },
       })),
@@ -124,7 +140,7 @@ export default function CommandTerminal({
         a.sub.toLowerCase().includes(q) ||
         a.group.toLowerCase().includes(q)
     );
-  }, [query, onNavigate, onClose, onSelectProject, onThemeChange, onCopyEmail]);
+  }, [query, onNavigate, onClose, onSelectProject, onThemeChange, onSceneModeChange, onCopyEmail]);
 
   const matchedCerts = useMemo(() => {
     const q = query.trim().toLowerCase();

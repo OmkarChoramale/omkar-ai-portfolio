@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Command, Menu, X } from 'lucide-react';
-import { CHAPTERS, PROFILE, THEMES, ThemeId } from '../data/portfolio';
+import { Command, Layers, Menu, X } from 'lucide-react';
+import { CHAPTERS, PROFILE, SCENE_MODES, SceneMode, THEMES, ThemeId } from '../data/portfolio';
 
 interface NavbarProps {
   activeSection: string;
   themeId: ThemeId;
+  sceneMode: SceneMode;
   onThemeChange: (id: ThemeId) => void;
+  onSceneModeChange: (mode: SceneMode) => void;
   onNavigate: (id: string) => void;
   onOpenCommand: () => void;
 }
@@ -13,7 +15,9 @@ interface NavbarProps {
 export default function Navbar({
   activeSection,
   themeId,
+  sceneMode,
   onThemeChange,
+  onSceneModeChange,
   onNavigate,
   onOpenCommand,
 }: NavbarProps) {
@@ -124,18 +128,51 @@ export default function Navbar({
               </button>
             ))}
           </div>
-          <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3">
-            {(Object.keys(THEMES) as ThemeId[]).map((id) => (
-              <button
-                key={id}
-                onClick={() => onThemeChange(id)}
-                className={`flex-1 rounded-lg border px-2 py-1.5 font-mono text-[10px] ${
-                  themeId === id ? 'border-accent/50 bg-accent/10 text-white' : 'border-white/10 text-slate-400'
-                }`}
-              >
-                {THEMES[id].label}
-              </button>
-            ))}
+          <div className="mt-3 border-t border-white/10 pt-3">
+            <div className="mb-2 font-mono text-[10px] uppercase tracking-widest text-slate-500">
+              Color Theme
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(Object.keys(THEMES) as ThemeId[]).map((id) => (
+                <button
+                  key={id}
+                  onClick={() => onThemeChange(id)}
+                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[10px] ${
+                    themeId === id ? 'border-accent/50 bg-accent/10 text-white' : 'border-white/10 text-slate-400'
+                  }`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: THEMES[id].accentHex }}
+                  />
+                  {THEMES[id].label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 border-t border-white/10 pt-3">
+            <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-slate-500">
+              <Layers className="h-3 w-3 text-accent" />
+              3D Background Theme
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {SCENE_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    onSceneModeChange(m.id);
+                    setMobileOpen(false);
+                  }}
+                  className={`rounded-lg border px-2 py-1.5 font-mono text-[10px] ${
+                    sceneMode === m.id
+                      ? 'border-accent bg-accent text-[#041016] font-semibold'
+                      : 'border-white/10 text-slate-300'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

@@ -83,9 +83,35 @@ function SectionHeader({
 }
 
 export default function App() {
-  const [themeId, setThemeId] = useState<ThemeId>('quantum');
-  const [sceneMode, setSceneMode] = useState<SceneMode>('city');
+  const [themeId, setThemeId] = useState<ThemeId>(() => {
+    try {
+      const saved = localStorage.getItem('oc_theme') as ThemeId | null;
+      return saved && saved in THEMES ? saved : 'quantum';
+    } catch {
+      return 'quantum';
+    }
+  });
+  const [sceneMode, setSceneMode] = useState<SceneMode>(() => {
+    try {
+      const saved = localStorage.getItem('oc_scene') as SceneMode | null;
+      return saved && SCENE_MODES.some((m) => m.id === saved) ? saved : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
   const [activeSection, setActiveSection] = useState<string>('hero');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('oc_theme', themeId);
+    } catch {}
+  }, [themeId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('oc_scene', sceneMode);
+    } catch {}
+  }, [sceneMode]);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('ALL');
   const [certFilter, setCertFilter] = useState<CertCategory>('ALL');
@@ -270,7 +296,9 @@ export default function App() {
       <Navbar
         activeSection={activeSection}
         themeId={themeId}
+        sceneMode={sceneMode}
         onThemeChange={setThemeId}
+        onSceneModeChange={setSceneMode}
         onNavigate={navigate}
         onOpenCommand={() => setCommandOpen(true)}
       />
@@ -1107,6 +1135,7 @@ export default function App() {
         onClose={() => setCommandOpen(false)}
         onNavigate={navigate}
         onThemeChange={setThemeId}
+        onSceneModeChange={setSceneMode}
         onSelectProject={(id) => {
           const found = PROJECTS.find((p) => p.id === id);
           if (found) setSelectedProject(found);
