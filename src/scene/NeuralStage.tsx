@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ThemePreset } from '../data/portfolio';
+import { SceneMode, ThemePreset } from '../data/portfolio';
 
 interface NeuralStageProps {
   theme: ThemePreset;
+  sceneMode: SceneMode;
   scrollProgressRef: React.MutableRefObject<number>;
 }
 
@@ -98,14 +99,19 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export default function NeuralStage({ theme, scrollProgressRef }: NeuralStageProps) {
+export default function NeuralStage({ theme, sceneMode, scrollProgressRef }: NeuralStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef(theme);
+  const modeRef = useRef<SceneMode>(sceneMode);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
+
+  useEffect(() => {
+    modeRef.current = sceneMode;
+  }, [sceneMode]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -369,8 +375,14 @@ export default function NeuralStage({ theme, scrollProgressRef }: NeuralStagePro
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const t = isReduced ? 0.5 : clock.getElapsedTime();
-      const sTarget = scrollProgressRef.current;
-      smoothScroll += (sTarget - smoothScroll) * 0.065;
+      const m = modeRef.current;
+      const targetProgress =
+        m === 'sphere' ? 0.0 :
+        m === 'tensor' ? 0.40 :
+        m === 'helix' ? 0.68 :
+        m === 'galaxy' ? 0.96 :
+        scrollProgressRef.current;
+      smoothScroll += (targetProgress - smoothScroll) * 0.065;
       mouse.x += (mouse.tx - mouse.x) * 0.045;
       mouse.y += (mouse.ty - mouse.y) * 0.045;
 
@@ -430,12 +442,12 @@ export default function NeuralStage({ theme, scrollProgressRef }: NeuralStagePro
       }
       posAttr.needsUpdate = true;
 
-      // Scroll-choreographed core position, scale & rotation
+      // Scroll-choreographed core position, scale & rotation (sits gently behind hero diorama)
       const isHero = 1 - smoothstep(0.0, 0.25, smoothScroll);
       const shiftX = Math.sin(smoothScroll * Math.PI * 2.0) * 2.25;
-      coreGroup.position.x = (window.innerWidth > 900 ? 1.85 * isHero + shiftX * (1 - isHero) : 0);
+      coreGroup.position.x = (window.innerWidth > 900 ? 2.45 * isHero + shiftX * (1 - isHero) : 0);
       coreGroup.position.y = Math.sin(t * 0.5) * 0.16 + (smoothScroll - 0.5) * -0.9;
-      const coreScale = 0.72 + isHero * 0.34 + wGalaxy * 0.15 - wTensor * 0.24 - wHelix * 0.22;
+      const coreScale = 0.68 + isHero * 0.26 + wGalaxy * 0.15 - wTensor * 0.24 - wHelix * 0.22;
       coreGroup.scale.setScalar(Math.max(coreScale, 0.42));
 
       coreMesh.rotation.y = t * 0.16 + smoothScroll * Math.PI * 2.2;

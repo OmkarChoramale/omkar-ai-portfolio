@@ -159,9 +159,30 @@ body {
   background: rgb(var(--accent-rgb) / 0.58);
 }
 
+/* Smooth levitation for 3D character renders */
+@keyframes hero-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float 5.8s ease-in-out infinite;
+}
+
+/* Seamless radial fade blending obsidian render edges into the live 3D stage */
+.avatar-mask {
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.72) 72%, transparent 94%);
+  mask-image: radial-gradient(circle at 50% 48%, #000 54%, rgba(0, 0, 0, 0.72) 72%, transparent 94%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .signal-dot {
+  .signal-dot,
+  .animate-hero-float {
     animation: none;
   }
 }

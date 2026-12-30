@@ -1,4 +1,14 @@
-export type ThemeId = 'quantum' | 'solar' | 'cobalt';
+export type ThemeId = 'quantum' | 'solar' | 'cobalt' | 'synapse';
+
+export type SceneMode = 'auto' | 'sphere' | 'tensor' | 'helix' | 'galaxy';
+
+export const SCENE_MODES: { id: SceneMode; label: string }[] = [
+  { id: 'auto', label: 'AUTO' },
+  { id: 'sphere', label: 'CORE' },
+  { id: 'tensor', label: 'TENSOR' },
+  { id: 'helix', label: 'HELIX' },
+  { id: 'galaxy', label: 'GALAXY' },
+];
 
 export interface ThemePreset {
   id: ThemeId;
@@ -41,6 +51,16 @@ export const THEMES: Record<ThemeId, ThemePreset> = {
     accentRgb: '94 160 255',
     accent2Rgb: '34 243 209',
     accent3Rgb: '179 136 255',
+  },
+  synapse: {
+    id: 'synapse',
+    label: 'SYNAPSE',
+    accentHex: '#a78bfa',
+    accent2Hex: '#22f3d1',
+    accent3Hex: '#f472b6',
+    accentRgb: '167 139 250',
+    accent2Rgb: '34 243 209',
+    accent3Rgb: '244 114 182',
   },
 };
 

@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Github,
   GraduationCap,
+  Layers,
   Linkedin,
   Mail,
   MapPin,
@@ -37,6 +38,8 @@ import {
   PROJECTS,
   ProjectCategory,
   ProjectItem,
+  SCENE_MODES,
+  SceneMode,
   SKILL_DOMAINS,
   THEMES,
   ThemeId,
@@ -81,6 +84,7 @@ function SectionHeader({
 
 export default function App() {
   const [themeId, setThemeId] = useState<ThemeId>('quantum');
+  const [sceneMode, setSceneMode] = useState<SceneMode>('auto');
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('ALL');
@@ -231,9 +235,36 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-obsidian text-[#e6edf7]">
       {/* Fixed 3D WebGL Neural Core Stage */}
-      <NeuralStage theme={theme} scrollProgressRef={scrollProgressRef} />
+      <NeuralStage theme={theme} sceneMode={sceneMode} scrollProgressRef={scrollProgressRef} />
       <div className="stage-vignette" />
       <div className="grain-overlay" />
+
+      {/* Live 3D Background Geometry Switcher (Bottom-Left) */}
+      <div
+        aria-label="3D Background Scene Mode"
+        className="glass fixed bottom-5 left-5 z-20 hidden items-center gap-1 rounded-full px-2 py-1.5 lg:flex"
+      >
+        <span className="inline-flex items-center gap-1 pl-2 pr-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+          <Layers className="h-3 w-3 text-accent" />
+          3D BG
+        </span>
+        {SCENE_MODES.map((m) => {
+          const active = sceneMode === m.id;
+          return (
+            <button
+              key={m.id}
+              onClick={() => setSceneMode(m.id)}
+              className={`rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider transition ${
+                active
+                  ? 'bg-accent text-[#041016] font-semibold'
+                  : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Top Glass Navigation */}
       <Navbar
@@ -258,12 +289,12 @@ export default function App() {
           id="hero"
           className="relative flex min-h-screen items-center px-5 pb-20 pt-28 sm:px-8"
         >
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-12">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-3xl"
+              className="lg:col-span-7"
             >
               {/* Live status pill */}
               <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-black/45 px-4 py-1.5 backdrop-blur-md">
@@ -345,6 +376,49 @@ export default function App() {
                   <Mail className="h-4 w-4" />
                   {PROFILE.email}
                 </button>
+              </div>
+            </motion.div>
+
+            {/* Right Column: Floating 3D Isometric AI Engineer Diorama */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 26 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              className="relative mx-auto w-full max-w-[460px] lg:col-span-5 lg:max-w-none"
+            >
+              {/* Soft reactive halo behind character matching live 3D theme */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-6 rounded-full opacity-55 blur-3xl transition-colors duration-500"
+                style={{
+                  background: `radial-gradient(circle at 45% 40%, ${theme.accentHex}55, ${theme.accent3Hex}30 48%, transparent 72%)`,
+                }}
+              />
+
+              <div className="animate-hero-float relative">
+                <TiltCard intensity={8} className="overflow-hidden rounded-[2rem] border border-white/[0.06] bg-transparent shadow-none">
+                  <img
+                    src="./images/ai-desk-3d.jpg"
+                    alt="Omkar Choramale 3D AI Engineer coding at futuristic holographic desk with AI robot companion"
+                    className="avatar-mask relative z-10 aspect-square w-full scale-[1.06] object-cover select-none"
+                    draggable={false}
+                  />
+                </TiltCard>
+
+                {/* Subtle floating telemetry chips */}
+                <div className="glass pointer-events-none absolute -left-2 top-[16%] z-20 hidden rounded-2xl px-3.5 py-2 sm:block">
+                  <div className="font-mono text-[9px] uppercase tracking-widest text-slate-400">
+                    Vision CNN
+                  </div>
+                  <div className="font-display text-sm font-bold text-accent">95% Accuracy</div>
+                </div>
+
+                <div className="glass pointer-events-none absolute -right-2 bottom-[18%] z-20 hidden rounded-2xl px-3.5 py-2 sm:block">
+                  <div className="font-mono text-[9px] uppercase tracking-widest text-slate-400">
+                    Quant ML OOS
+                  </div>
+                  <div className="font-display text-sm font-bold text-accent2">83.5% Gaps</div>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -864,6 +938,26 @@ export default function App() {
                   <p className="mt-4 max-w-md text-[15px] leading-relaxed text-slate-300">
                     Open to ambitious AI engineering collaborations, full-stack systems architecture, and high-impact technical conversations.
                   </p>
+
+                  {/* Compact 3D Chibi AI Engineer Companion */}
+                  <div className="mt-6 flex items-center gap-4 rounded-2xl border border-white/10 bg-black/30 p-3">
+                    <img
+                      src="./images/ai-chibi-3d.jpg"
+                      alt="3D Chibi AI Engineer coding with AR glasses and holographic keyboard"
+                      className="avatar-mask h-20 w-20 shrink-0 rounded-xl object-cover"
+                    />
+                    <div>
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-accent">
+                        Available for Impact
+                      </div>
+                      <div className="mt-0.5 text-sm font-semibold text-white">
+                        Full-Stack · LLMs · Agentic AI
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-400">
+                        Typically replies within 24 hours.
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="mt-8 space-y-3">
                     <button
