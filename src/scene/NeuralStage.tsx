@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { SceneMode, ThemePreset } from '../data/portfolio';
+import { createFuturisticCity } from './cityBuilder';
 
 interface NeuralStageProps {
   theme: ThemePreset;
@@ -148,6 +149,11 @@ export default function NeuralStage({ theme, sceneMode, scrollProgressRef }: Neu
 
     const root = new THREE.Group();
     scene.add(root);
+
+    // Advanced Futuristic Colorful Live 3D City
+    const city = createFuturisticCity();
+    city.group.visible = modeRef.current === 'city';
+    scene.add(city.group);
 
     // Theme colors (smoothly lerped inside animation loop)
     const cAccent = new THREE.Color(themeRef.current.accentHex);
@@ -376,6 +382,32 @@ export default function NeuralStage({ theme, sceneMode, scrollProgressRef }: Neu
       rafId = requestAnimationFrame(animate);
       const t = isReduced ? 0.5 : clock.getElapsedTime();
       const m = modeRef.current;
+      const isCity = m === 'city';
+      city.group.visible = isCity;
+      root.visible = !isCity;
+
+      if (isCity) {
+        if (scene.fog instanceof THREE.FogExp2) {
+          scene.fog.color.setHex(0x070616);
+          scene.fog.density = 0.017;
+        }
+        city.update(t, scrollProgressRef.current, mouse.x, mouse.y, cAccent, cAccent2, cAccent3);
+        const targetCamX = mouse.x * 1.4;
+        const targetCamY = 1.6 + scrollProgressRef.current * 4.2 + mouse.y * 0.85;
+        const targetCamZ = 14.5 - scrollProgressRef.current * 2.5;
+        camera.position.x += (targetCamX - camera.position.x) * 0.045;
+        camera.position.y += (targetCamY - camera.position.y) * 0.045;
+        camera.position.z += (targetCamZ - camera.position.z) * 0.045;
+        camera.lookAt(mouse.x * 0.6, 1.4 + scrollProgressRef.current * 1.6, -24);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.setHex(0x05070b);
+        scene.fog.density = 0.052;
+      }
+
       const targetProgress =
         m === 'sphere' ? 0.0 :
         m === 'tensor' ? 0.40 :
@@ -519,6 +551,7 @@ export default function NeuralStage({ theme, sceneMode, scrollProgressRef }: Neu
       beaconMat.dispose();
       pGeo.dispose();
       pMat.dispose();
+      city.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

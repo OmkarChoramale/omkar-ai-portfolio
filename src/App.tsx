@@ -84,7 +84,7 @@ function SectionHeader({
 
 export default function App() {
   const [themeId, setThemeId] = useState<ThemeId>('quantum');
-  const [sceneMode, setSceneMode] = useState<SceneMode>('auto');
+  const [sceneMode, setSceneMode] = useState<SceneMode>('city');
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('ALL');
@@ -239,12 +239,12 @@ export default function App() {
       <div className="stage-vignette" />
       <div className="grain-overlay" />
 
-      {/* Live 3D Background Geometry Switcher (Bottom-Left) */}
+      {/* Live 3D Background Geometry Switcher (Bottom-Left, works on mobile & desktop) */}
       <div
         aria-label="3D Background Scene Mode"
-        className="glass fixed bottom-5 left-5 z-20 hidden items-center gap-1 rounded-full px-2 py-1.5 lg:flex"
+        className="glass fixed bottom-4 left-1/2 z-20 flex max-w-[94vw] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 lg:bottom-5 lg:left-5 lg:translate-x-0"
       >
-        <span className="inline-flex items-center gap-1 pl-2 pr-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+        <span className="hidden items-center gap-1 pl-2 pr-1 font-mono text-[10px] uppercase tracking-wider text-slate-400 sm:inline-flex">
           <Layers className="h-3 w-3 text-accent" />
           3D BG
         </span>
@@ -254,7 +254,7 @@ export default function App() {
             <button
               key={m.id}
               onClick={() => setSceneMode(m.id)}
-              className={`rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider transition ${
+              className={`whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wider transition ${
                 active
                   ? 'bg-accent text-[#041016] font-semibold'
                   : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'

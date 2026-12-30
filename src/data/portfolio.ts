@@ -1,8 +1,9 @@
 export type ThemeId = 'quantum' | 'solar' | 'cobalt' | 'synapse';
 
-export type SceneMode = 'auto' | 'sphere' | 'tensor' | 'helix' | 'galaxy';
+export type SceneMode = 'city' | 'auto' | 'sphere' | 'tensor' | 'helix' | 'galaxy';
 
 export const SCENE_MODES: { id: SceneMode; label: string }[] = [
+  { id: 'city', label: 'NEON CITY' },
   { id: 'auto', label: 'AUTO' },
   { id: 'sphere', label: 'CORE' },
   { id: 'tensor', label: 'TENSOR' },
