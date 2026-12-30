@@ -87,15 +87,15 @@ const BUILDING_FRAG = /* glsl */ `
     vec3 towerGlow = mix(vColor, vec3(1.0, 0.72, 0.32), smoothstep(0.65, 1.0, seed) * 0.65);
 
     vec3 col = base
-      + towerGlow * winMask * 0.92
-      + vColor * (edgeStrip * 0.55 + crown * 0.85 + band * 0.35);
+      + towerGlow * winMask * 1.35
+      + vColor * (edgeStrip * 0.78 + crown * 1.15 + band * 0.55);
 
     // Subtle distance fade into colorful horizon haze
-    float dist = max(abs(vWorldPos.z + 18.0), length(vWorldPos.xz) * 0.72);
-    float fog = smoothstep(26.0, 74.0, dist);
+    float dist = max(abs(vWorldPos.z + 18.0), length(vWorldPos.xz) * 0.65);
+    float fog = smoothstep(32.0, 82.0, dist);
     col = mix(col, uFogColor, fog);
 
-    gl_FragColor = vec4(col, uOpacity * (1.0 - fog * 0.4));
+    gl_FragColor = vec4(col, uOpacity * (1.0 - fog * 0.25));
   }
 `;
 
@@ -121,10 +121,10 @@ const HIGHWAY_FRAG = /* glsl */ `
 
   void main() {
     vec2 p = vWorldPos.xz;
-    // Perspective neon grid streets (WebGL1/2 safe, zero derivative extension needed)
-    vec2 uvGrid = abs(fract(vec2(p.x * 0.34, p.y * 0.24 - uTime * 0.85) - 0.5) - 0.5);
-    float lineX = 1.0 - smoothstep(0.015, 0.055, uvGrid.x);
-    float lineY = 1.0 - smoothstep(0.015, 0.055, uvGrid.y);
+    // Perspective neon grid streets (WebGL1/2 safe, razor-sharp crisp lines)
+    vec2 uvGrid = abs(fract(vec2(p.x * 0.34, p.y * 0.24 - uTime * 0.85)) - 0.5);
+    float lineX = smoothstep(0.455, 0.492, uvGrid.x);
+    float lineY = smoothstep(0.455, 0.492, uvGrid.y);
     float gridLine = max(lineX, lineY);
 
     // Glowing central cyber-highway strips

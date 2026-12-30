@@ -93,10 +93,10 @@ export default function App() {
   });
   const [sceneMode, setSceneMode] = useState<SceneMode>(() => {
     try {
-      const saved = localStorage.getItem('oc_scene') as SceneMode | null;
-      return saved && SCENE_MODES.some((m) => m.id === saved) ? saved : 'auto';
+      const saved = localStorage.getItem('oc_scene_v2') as SceneMode | null;
+      return saved && SCENE_MODES.some((m) => m.id === saved) ? saved : 'city';
     } catch {
-      return 'auto';
+      return 'city';
     }
   });
   const [activeSection, setActiveSection] = useState<string>('hero');
@@ -109,7 +109,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('oc_scene', sceneMode);
+      localStorage.setItem('oc_scene_v2', sceneMode);
     } catch {}
   }, [sceneMode]);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -259,7 +259,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-obsidian text-[#e6edf7]">
+    <div data-scene={sceneMode} className="relative min-h-screen bg-obsidian text-[#e6edf7]">
       {/* Fixed 3D WebGL Neural Core Stage */}
       <NeuralStage theme={theme} sceneMode={sceneMode} scrollProgressRef={scrollProgressRef} />
       <div className="stage-vignette" />
@@ -374,6 +374,13 @@ export default function App() {
                 >
                   <Terminal className="h-3.5 w-3.5" />
                   Ask AI Index (⌘K)
+                </button>
+                <button
+                  onClick={() => setSceneMode(sceneMode === 'city' ? 'auto' : 'city')}
+                  className="inline-flex items-center gap-2 rounded-full border border-accent2/45 bg-accent2/10 px-4 py-3 font-mono text-xs font-semibold text-accent2 backdrop-blur-md transition hover:bg-accent2/20"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  {sceneMode === 'city' ? 'Switch to Neural Core 3D' : 'Switch to Neon City 3D'}
                 </button>
               </div>
 
